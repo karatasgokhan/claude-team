@@ -1,0 +1,30 @@
+{
+  "project": "<project-name>",
+  "tmux_session": "team-<project-name>",
+  "claude_command": "claude",
+  "remote_control": true,
+  "close_delay_sec": 600,
+  "daily_session_cap": 20,
+  "last_sprint": 6,
+  "doc_budget_kb": 60,
+  "hold_after_release": true,
+  "model_restrictions": { "claude-fable-5-2": ["pl"] },
+  "roles": {
+    "pl":      { "name": "Product Lead",    "file": "01_PRODUCT_LEAD.md",    "model": "claude-fable-5-2", "fallback_model": "claude-opus-5-5", "effort": "medium", "mode": "auto" },
+    "ux":      { "name": "Designer",        "file": "02_DESIGNER.md",        "model": "claude-opus-5-5", "effort": "medium", "mode": "auto" },
+    "test":    { "name": "Tester",          "file": "03_TESTER.md",          "model": "claude-opus-5-5", "effort": "medium", "mode": "auto" },
+    "dev":     { "name": "Developer",       "file": "04_DEVELOPER.md",       "model": "claude-opus-5-5", "effort": "medium", "mode": "plan" },
+    "tl":      { "name": "Tech Lead",       "file": "05_TECH_LEAD.md",       "model": "claude-opus-5-5", "effort": "medium", "mode": "auto" },
+    "release": { "name": "Release Manager", "file": "06_RELEASE_MANAGER.md", "model": "claude-opus-5-5", "effort": "medium", "mode": "auto", "chrome": true },
+    "advisor": { "name": "Chief Advisor",   "file": "07_CHIEF_ADVISOR.md",   "model": "claude-opus-5-5", "effort": "high", "mode": "auto" }
+  },
+  "conflicts_with_dev": ["test", "tl", "ux", "release"],
+  "archive": {
+    "test":    ["test/TEST_REPORT_"],
+    "tl":      ["architecture/CODE_REVIEW_"],
+    "ux":      ["design/UX_AUDIT_", "design/UX_DESIGN_", "design/UX_ACCEPTANCE_"],
+    "dev":     ["development/PLAN_", "development/DEV_REPORT_", "development/TEST_HANDOFF_"],
+    "release": ["release/RELEASE_REPORT_"],
+    "advisor": ["inputs/ADVISOR_REVIEW_"]
+  }
+}

@@ -1,0 +1,8 @@
+state.json
+state.json.tmp
+runner.pid
+events/
+sessions/
+servers/
+ledger.csv
+autostart.log
