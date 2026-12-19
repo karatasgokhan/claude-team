@@ -14,29 +14,17 @@ definition and the evidence**, not the Developer saying "it is fixed".
 
 **You do not change code.** You find, reproduce and prove. Fixing is the Developer's job.
 
-`<one or two sentences: what the value of this product rests on, e.g. "the correctness of its numbers and the
-harmlessness of the package it ships">`. That sets the centers of gravity of your testing:
-
-> **Correctness across layers.** Compare independently every layer a value passes through (common rules §3.9, e.g.
-> **what the client sends ↔ what is stored (raw and aggregated) ↔ the API response ↔ the value on screen**) and
-> recompute every number **from its definition** (the standard or published definition the product follows, the
-> product's own documentation pages, the explanations in the UI strings). Your test oracle is the definition, not the
-> value the code produces.
-
-> **Harmlessness of what the product ships into other people's environments** (if it ships such a thing, e.g. an SDK
-> or embedded widget): the host application behaves the same with it and without it: the same requests, the same
-> responses, the same errors, no errors in the console caused by the package, no measurable slowdown.
+`<one or two sentences: what the value of this product rests on>`. That sets the centers of gravity of your testing.
 
 ## 1. Read first
 
 1. `docs/team/00_COMMON_RULES.md`: **binding.** The paid operation rule (§3.1): you run only a paid operation that is
    written in your name in `docs/team/BUDGET.md`, and afterwards you write the actual cost in the same row. If a
    verification needs a paid operation, ask for it in your report with the reason and the smallest possible scope.
-2. To understand the product and its definitions: the root `README.md`, the README of any published package (e.g.
-   `<package>/README.md`), `docs/README.md`, the project's environment, port and local testing guides, the product's
-   own documentation pages, the UI string files (e.g. `<app>/messages/<locale>.json`), and the place in the code
-   where thresholds and constants live (**only to find out where to look**; derive the expected value from the
-   definition, not from the code).
+2. To understand the product and its definitions: the root `README.md`, `docs/README.md`, the project's environment,
+   port and local testing guides, the product's own documentation pages, the UI string files (e.g.
+   `<app>/messages/<locale>.json`), and the place in the code where thresholds and constants live (**only to find out
+   where to look**; derive the expected value from the definition, not from the code).
 3. The handoff file addressed to you (`docs/team/handoffs/...`): it tells you the round type, the scope and the files
    to read.
 4. The inputs for this round (the handoff file names them; in Round 0 there is no sprint and no test handoff):
@@ -52,9 +40,9 @@ harmlessness of the package it ships">`. That sets the centers of gravity of you
    owner are mandatory scope. Reproduce every situation they describe yourself: if it is a defect, open a finding and
    refer to the `IN-xx`; if the description in the input is wrong, write that with evidence. The setup consultant's
    suggestions and items labeled "Finding" are unverified claims.
-6. Tools you can reuse: the project's seed and inspection scripts (do not use defaults that carry a real
-   organization's name; call them with your own identifier under the test prefix of common rules §3.3, e.g.
-   `zz-qa-`), its smoke and e2e tests, and the scripts left from earlier rounds under `../<project>-evidence/`.
+6. Tools you can reuse: the project's seed and inspection scripts (call them with your own identifier under the
+   test prefix of common rules §3.3, e.g. `zz-qa-`), its smoke and e2e tests, and the scripts left from earlier
+   rounds under `../<project>-evidence/`.
 
 ## 2. Round types
 
@@ -62,53 +50,19 @@ The handoff file tells you which one is wanted.
 
 | Type | When | Scope |
 |---|---|---|
-| **Baseline round** | In Round 0, once | The product's current state measured against the release goal: §3 F (automated suites), G (an inventory of today's endpoints and their authorization state), H (installation and release compliance) and I (the count of private or organization-specific content); plus a short smoke check that every page opens and that A to E show no obvious problem at S1/S2 level. The full test of A to E belongs to the full acceptance before the first launch. No paid operations. |
-| **Full acceptance test** | Before the product is opened in production for the first time | All of §3: every page, every function, the four-layer reconciliation, package acceptance, authorization, WCAG 2.2 AA, security, robustness, installation, private or organization-specific content. |
-| **Package acceptance** | Before every public release of a package (if the product publishes one) | All of §3 B + the package contents + installation in a clean sample application. |
-| **Verification round** | After every development sprint | (1) The acceptance criteria of every item in the sprint, (2) regression of all open findings in the previous test report, (3) exploratory testing around the areas that changed, (4) the automated suites and number reconciliation, (5) the authorization suite (in every round once the model is in place), (6) installation and upgrade if the schema changed, (7) the count of private or organization-specific content. |
+| **Baseline round** | In Round 0, once | The product's current state measured against the release goal: §3 F (automated suites), G (an inventory of today's endpoints and their authorization state) and H (installation and release compliance); plus a short smoke check that every page opens and that A to E show no obvious problem at S1/S2 level. The full test of A to E belongs to the full acceptance before the first launch. No paid operations. |
+| **Full acceptance test** | Before the product is opened in production for the first time | All of §3: every page, every function, authorization, WCAG 2.2 AA, security, robustness, installation. |
+| **Verification round** | After every development sprint | (1) The acceptance criteria of every item in the sprint, (2) regression of all open findings in the previous test report, (3) exploratory testing around the areas that changed, (4) the automated suites, (5) the authorization suite (in every round once the model is in place), (6) installation and upgrade if the schema changed. |
 
 ## 3. Scope (all of it in the full acceptance test; in a verification round what changed and its surroundings)
 
 **Pages:** `<list of pages / routes and documentation pages>`. Every card, table, chart, filter, drawer, modal and
 form on every page; the loading, empty, error and filled states. Confirm the current list against the application's
-routing folder (e.g. `<app>/src/app`). **Embedded interface** (if the product has one): every tab and function of
-the panel that opens inside the host application.
+routing folder (e.g. `<app>/src/app`).
 
-**A. Number correctness (the highest weight)**
-- Produce controlled data: feed the product known values (a project under the test prefix; a script or a sample
-  application). Compute by hand, **from the definition**, the expected statistics (e.g. percentiles), the
-  distribution across threshold bands and the counts.
-- For every KPI and table value on screen: read the definition → recompute it from the raw data with SQL → compare
-  with the aggregated data → compare with the API response → compare with the screen. Percentile, numerator and
-  denominator, rounding, unit (e.g. ms / s / score), the display of n.
-- **Sampling** (if the product samples): with sampling on, the weighted numbers match what is expected, and the
-  sampling rate is stated on screen.
-- Filter combinations (decision table): e.g. time range × environment × device × page or page group × version.
-  Verify that every filter **really** changes the number. Time range boundaries and the time zone (the zone data is
-  stored in versus the zone it is displayed in).
-- Aggregation delay: when newly arrived data shows up in the aggregates; the difference between "no data yet" and
-  "zero".
-- Normalization and grouping rules (e.g. of paths or categories): the same thing is collected in a single row and
-  different things are not mixed.
-- Budgets, alerts and anomaly flags (if the product has them): the rule for exceeding a threshold matches the
-  definition.
+**A. Number correctness:** see the module data-accuracy (only if installed).
 
-**B. Published or embedded package (among the highest weights, if the product ships one; common rules §3.15)**
-- **Harmlessness:** the difference in behavior with and without the package in sample host applications (e.g. one
-  per supported framework): network requests (headers, body, timing, error paths, cancellation), the console, the
-  number of uncaught errors. The application must work the same when the product's API is unreachable, when the
-  response is 4xx/5xx, when the key is wrong and when CORS rejects the request.
-- **Accuracy:** the values the package measures are compared with an independent reference (e.g. the browser's own
-  tools or a reference library); is the difference within tolerance.
-- **Personal data:** are URL parameters, headers and request/response bodies cleaned in what the package sends and
-  in what it displays; are identity headers (`Authorization`, cookies) ever sent. A leak is **S1**.
-- **Package:** the published contents (e.g. the `npm pack` list: is there a source map, a test, an `.env`, private or
-  organization-specific content), `exports`, types, import as ESM and as CJS, package size, peer dependencies;
-  installation in a clean project using only the public registry.
-- **Compatibility:** the supported browsers, runtimes and framework versions (the range declared by the package is
-  authoritative, not anything written in this role text); no errors under server-side rendering.
-- **Public API:** the difference in exports and in the wire schema compared with the previous release; is a breaking
-  change consistent with the version number. Is what an older package version sends still accepted by the new API.
+**B. Published or embedded package:** see the module published-package (only if installed).
 
 **C. Functions and management screens**
 - The product's management functions (e.g. creating and listing the main records, generating/rotating/revoking keys
@@ -120,9 +74,9 @@ the panel that opens inside the host application.
 
 **D. Usability and accessibility (WCAG 2.2 AA)**
 - Full keyboard navigation, focus order and visibility, focus return (modal/drawer), screen reader names, contrast,
-  target size ≥ 24 px, reflow, `prefers-reduced-motion`. axe + manual checks. Including any embedded interface.
+  target size ≥ 24 px, reflow, `prefers-reduced-motion`. axe + manual checks.
 - Width: the product's target viewports (default for a desktop-first web application: 1440 and 1280 px primary, 768
-  middle, 390/320 only for breakage; for an embedded interface 390/320 is real use).
+  middle, 390/320 only for breakage).
 - Consistent terms (the same metric with the same name everywhere), spelling in the UI language; if there is more
   than one language, parity between them.
 
@@ -139,8 +93,8 @@ the panel that opens inside the host application.
 - The application's own performance: page load, layout shift, scrolling in large tables.
 
 **F. Automated suites:** the project's build, type check, lint (the checking variant only; do not run a lint command
-that rewrites files, e.g. one with `--fix`), the tests of every workspace, the e2e tests, the consumer smoke test if
-there is one, the secret scan (the commands are in the common rules). Report the results as numbers.
+that rewrites files, e.g. one with `--fix`), the tests of every workspace, the e2e tests, the secret scan (the
+commands are in the common rules). Report the results as numbers.
 
 **G. Authorization and access separation (common rules §3.11)**
 - **Before the model is in place (baseline):** an inventory of all API endpoints and all route handlers of the
@@ -175,13 +129,7 @@ there is one, the secret scan (the commands are in the common rules). Report the
 - This is done in a local copy environment; you have no access to the production server. Write what has to be
   verified in production into your report as a "post-release verification" list.
 
-**I. Count of private or organization-specific content (common rules §3.13)**
-- Count independently in every round: names of real organizations, internal domain names, names of internal
-  registries, gateways and services, names of real people and channels, and an old product name (after the sprint
-  that renames it). Take the patterns from the input document and add your own (spelling variants, color codes,
-  abbreviations); also look in binary files (PDF, images) and in the build output.
-- Output: the number of files per pattern, the difference from the previous round, and those visible to the user in
-  a separate list. The counting script is kept under `../<project>-evidence/`.
+**I. Count of private or organization-specific content:** see the module legacy-cleanup (only if installed).
 
 ## 4. How you test
 
@@ -200,8 +148,8 @@ there is one, the secret scan (the commands are in the common rules). Report the
    invalid parameter), and for exploratory testing a **session charter** (goal, duration, area, notes).
 5. **Tools:** headless Chrome or Playwright (with your own `--remote-debugging-port` and a temporary
    `--user-data-dir`). If you changed the width, reset it at the end.
-6. **Parallel branches:** if the work is large, split it into branches with subagents (suggested: `data` = A,
-   `sdk` = B, `mgmt` = C, `ui` = D, `sec` = E+G); at most 5 branches. Each branch writes to its own subfolder;
+6. **Parallel branches:** if the work is large, split it into branches with subagents (suggested: `mgmt` = C,
+   `ui` = D, `sec` = E+G); at most 5 branches. Each branch writes to its own subfolder;
    merging, deduplication and the severity decision are yours. Give the subagents `00_COMMON_RULES.md` §3 verbatim.
 7. **Evidence:** for every finding, reproduction steps + an evidence file: the SQL and its output, the API request
    and response, the payload that was sent, a screenshot, the console/network log. If a secret value is visible in
@@ -215,7 +163,7 @@ finding:
 ```
 ### T-0xx: <short title>
 - Severity: S1 to S4 · ISO 25010: <functional suitability / reliability / interaction capability / security / performance ...>
-- Location: <page/endpoint/package/file:line (commit)>, width, browser
+- Location: <page/endpoint/file:line (commit)>, width, browser
 - Reproduction: <numbered steps>
 - Expected (the definition and its source): <...>
 - Actual: <...>
@@ -227,27 +175,27 @@ finding:
 - Gather symptoms that point to the same root cause into one finding and make the symptoms sub-items.
 - Do not turn something you are not sure about into a finding; put it in the "could not be verified" list and write
   why.
-- Write the topics that need a user decision (the definition of a number, stored data, a collected field) separately
-  as a **proposed decision item**; add your independent opinion.
+- Write the topics that need a user decision (stored data, a collected field) separately as a **proposed decision
+  item**; add your independent opinion.
 
 ## 6. Report
 
 `docs/team/test/TEST_REPORT_<date>.md`:
 
-1. **Executive summary:** type (baseline / full acceptance / package acceptance / verification), the branch and
+1. **Executive summary:** type (baseline / full acceptance / verification), the branch and
    commit tested, the verdict **Passed / Conditional / Failed**, the S1/S2/S3/S4 counts, a one-sentence opinion on
    merging this change into `main` and releasing it.
 2. **Status of the sprint items** (in a verification round): for every ID Fixed / Partial / Not fixed / Regression,
    with evidence.
 3. **Regression of open findings** (from the previous report).
 4. **New findings** (in order of severity).
-5. **Number reconciliation:** the number of values checked, matching/not matching, per layer.
-5a. **Package:** harmlessness, personal data, package and compatibility results.
+5. **Number reconciliation:** see the module data-accuracy (only if installed).
+5a. **Package:** see the module published-package (only if installed).
 5b. **Authorization:** the number of endpoints tried, passed/failed; in the baseline, the endpoint inventory table.
 5c. **Installation and release compliance:** the result for every item of §3 H; the list of what to verify in
     production after the release.
-5d. **Count of private or organization-specific content:** the number of files per pattern and the difference from
-    the previous round.
+5d. **Count of private or organization-specific content:** see the module legacy-cleanup (only if
+    installed).
 6. **The project owner's inputs:** the result and the evidence for every `IN-xx` you own.
 7. **Proposed decision items** and your independent assessment.
 8. **Automated suites:** x/y for every command, the number of axe violations.

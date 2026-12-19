@@ -1,8 +1,8 @@
 # claude-team
 
-Run a small software team of Claude Code sessions on your own repository: a Product Lead, a Designer, a Tester, a
-Developer, a Tech Lead, a Release Manager and a Chief Advisor. Each role is a separate session with its own
-instructions. They talk to each other only through handoff files, and a small runner opens the next session when a
+Run a small software team of Claude Code sessions on your own repository: a Product Lead, a Developer and a Tester,
+and if you want them a Tech Lead, a Release Manager, a Designer and a Chief Advisor. Each role is a separate session
+with its own instructions. They talk to each other only through handoff files, and a small runner opens the next session when a
 handoff arrives. You stay the project owner: you answer questions, approve plans and approve every push and merge.
 
 No framework and no dependencies: one Node script, tmux, and Markdown files in your repository.
@@ -38,8 +38,12 @@ The runner never calls a model itself. It only starts sessions, watches files an
 
 ## What you get
 
-- **Eight role descriptions** (`template/roles/`): common rules plus seven roles, written as binding operating
+- **Role descriptions** (`template/roles/`): common rules plus seven roles, written as binding operating
   instructions with report formats, severity scale, definition of ready and done, and ownership of every document.
+- **A team you size yourself**: three roles, five or all seven, and a documented way to add your own
+  ([docs/adding-a-role.md](docs/adding-a-role.md), with a Security Reviewer as the example).
+- **Optional modules** (`template/modules/`): extra rules for products that publish a package or SDK, products whose
+  value rests on the numbers they show, and code bases with a past to clean up. The core stays lean without them.
 - **The runner** (`template/runner/runner.mjs`): scheduling, a token ledger per round and role, automatic archiving,
   usage-limit handling (waits for the reset, or moves the session to a fallback model), a daily session cap, a
   "last sprint" stop tied to a release goal, a document budget warning, and autostart at login.
@@ -79,6 +83,24 @@ Install the team layout into your project:
 bash claude-team/install-team.sh /path/to/your-project "Product Name"
 ```
 
+Or start smaller, and add the modules that fit your product:
+
+```bash
+bash claude-team/install-team.sh /path/to/your-project "Product Name" --team minimal --with data-accuracy
+```
+
+| `--team` | Roles |
+|---|---|
+| `minimal` | Product Lead, Developer, Tester |
+| `standard` | minimal + Tech Lead, Release Manager |
+| `full` (default) | standard + Designer, Chief Advisor |
+
+| `--with` | Install it when |
+|---|---|
+| `published-package` | the product publishes code for outside users or runs inside someone else's application (SDK, library, widget) |
+| `data-accuracy` | the product's value rests on the numbers it shows (dashboards, reports, metrics) |
+| `legacy-cleanup` | the code base has an earlier life to clean up (an internal tool going public, a rename in progress) |
+
 This creates `docs/team/` in your project with the runner, `team.json` and the role texts. Nothing existing is
 overwritten. The role texts are templates: sections 1 and 2 of `00_COMMON_RULES.md` (product and environment) and the
 placeholders in the role files must be filled in for your project. The fastest way is to let Claude do it with the
@@ -113,7 +135,8 @@ batch: true                 # optional: non-blocking answer; rides along with th
 ...
 ```
 
-Roles are `pl`, `ux`, `test`, `dev`, `tl`, `release`, `advisor` and `owner`. Handoffs to the same role in the same
+Roles are the keys in your `team.json` (`pl`, `ux`, `test`, `dev`, `tl`, `release`, `advisor` in the full team)
+plus `owner`. Handoffs to the same role in the same
 round open one session together. A handoff to `owner` opens nothing; you are notified and close it with `ack`.
 
 ## Commands

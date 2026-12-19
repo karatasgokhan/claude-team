@@ -268,7 +268,13 @@ function launch(state, group, dry) {
   const intro = role.file
     ? `\`docs/team/${role.file}\` is your role description; read it and \`docs/team/00_COMMON_RULES.md\` first.\n`
     : `Your task is in the handoff file below; read \`docs/team/00_COMMON_RULES.md\` first.\n`;
-  fs.writeFileSync(path.join(dir, 'prompt.txt'), `${intro}Then read these handoff files and continue from there:\n${list}\n`);
+  // Optional modules (docs/team/modules/*.md) add rules for some kinds of product; a role reads the ones installed.
+  const modulesDir = path.join(TEAM, 'modules');
+  const modules = fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir).filter((f) => f.endsWith('.md')).sort() : [];
+  const extra = modules.length
+    ? `These modules are binding additions to the common rules; read the part for every role and the part for your role: ${modules.map((f) => `\`docs/team/modules/${f}\``).join(', ')}.\n`
+    : '';
+  fs.writeFileSync(path.join(dir, 'prompt.txt'), `${intro}${extra}Then read these handoff files and continue from there:\n${list}\n`);
   const hook = `node ${sq(path.join(HERE, 'runner.mjs'))} hook-stop`;
   const hookFail = `node ${sq(path.join(HERE, 'runner.mjs'))} hook-failure`;
   fs.writeFileSync(

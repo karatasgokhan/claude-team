@@ -17,11 +17,12 @@ one at a time, ready to copy.
   - `setup.sh [<repo> ...]`: machine setup (tmux, osv-scanner, typescript-language-server, the Karpathy guidelines,
     five plugins, the lint hook, the OSV + Sonnet pre-push check) and, per repository, a pre-push hook that refuses
     direct pushes to `main`.
-  - `install-team.sh <repo> ["Product Name"]`: the mechanical part of the team layout; never overwrites existing
-    files and lists what is left to do.
+  - `install-team.sh <repo> ["Product Name"] [--team minimal|standard|full] [--with module,...]`: the mechanical
+    part of the team layout; never overwrites existing files and lists what is left to do.
   - `template/`: `runner/runner.mjs`, `runner/servers.mjs`, `team.json`, `roles/00_COMMON_RULES.md` to
-    `roles/07_CHIEF_ADVISOR.md`, `release/PROFILE_TEMPLATE.md`, `inputs/RELEASE_GOAL_TEMPLATE.md`.
-  - `docs/getting-started.md`, `docs/lessons-learned.md`.
+    `roles/07_CHIEF_ADVISOR.md`, `modules/` (optional rule sets), `extra-roles/` (an example of an added role),
+    `release/PROFILE_TEMPLATE.md`, `inputs/RELEASE_GOAL_TEMPLATE.md`.
+  - `docs/getting-started.md`, `docs/adding-a-role.md`, `docs/lessons-learned.md`.
 - If you have no access to the owner's machine (a cloud session), write files through a folder linked to it; if there
   is none, give the commands to the owner.
 
@@ -60,18 +61,25 @@ one at a time, ready to copy.
 
 1. Is the repository ready, and is it private? (In a public repository `docs/team` is never committed;
    `install-team.sh` adds it to `.git/info/exclude`.)
-2. `bash <claude-team>/setup.sh <repo>` (pre-push hook) and `bash <claude-team>/install-team.sh <repo> "Product Name"`.
+2. Choose the team and the modules with the owner. Team: `minimal` (PL, Developer, Tester) for a small or early
+   product, `standard` (+ Tech Lead, Release Manager) once there is a production to release to, `full` (+ Designer,
+   Chief Advisor) for a product with a user interface and a release goal to hold. Modules: `published-package` if
+   the product ships an SDK, library or embedded widget; `data-accuracy` if its value rests on the numbers it shows;
+   `legacy-cleanup` if the code base comes from an earlier life. Then
+   `bash <claude-team>/setup.sh <repo>` (pre-push hook) and
+   `bash <claude-team>/install-team.sh <repo> "Product Name" --team <size> --with <modules>`.
 3. Talk to the owner, inspect the code, then write:
    - `inputs/PRODUCT_INPUT_<date>.md`: decisions (IN-xx, each labelled: Decided / Consultant's recommendation /
      Finding / PL prioritizes), findings of the code audit, the primary and the supporting role.
    - `00_COMMON_RULES.md` §1 to §6: product, environment (repository, branches, structure, ports, commands,
      read-only SQL, evidence folder `../<project>-evidence/<role>-<date>/`), hard rules, ownership. §7 onward comes
      from the template and does not change.
-   - Adapt role texts 01 to 05 to the project (do not leave the placeholders as they are).
+   - Adapt the role texts and the installed modules to the project (do not leave the placeholders as they are).
+     If a role is absent, common rules §8 says who takes over its duties.
    - `.claude/launch.json` (the development servers; `servers.mjs` uses it).
    - Round 0 handoffs: `HANDOFF_<date>_advisor-tl.md` (Mode A: architecture decisions, release compliance) and
      `HANDOFF_<date>_advisor-test.md` (the baseline), both with headers; when they report back to the PL, each lists
-     the other in `wait_for`.
+     the other in `wait_for`. Without a Tech Lead, only the Tester's handoff.
 4. Give the owner the first launch: `claude --remote-control --chrome` (folder trust, Remote Control and the Chrome
    notice: in a session opened by the runner these prompts never reach the owner and lock the session), then `/exit`;
    after that `runner.mjs background`, `runner.mjs autostart`, `runner.mjs advisor "Write the release goal with me"`.

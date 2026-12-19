@@ -9,11 +9,16 @@ on step 3.
 bash claude-team/install-team.sh /path/to/your-project "Product Name"
 ```
 
+Add `--team minimal` or `--team standard` for a smaller team, and `--with <module,...>` for the optional modules
+(`published-package`, `data-accuracy`, `legacy-cleanup`); the README lists when each one fits. You can grow the team
+later, see [adding-a-role.md](adding-a-role.md).
+
 The script creates `docs/team/` in your project:
 
 ```
 docs/team/
-  00_COMMON_RULES.md ... 07_CHIEF_ADVISOR.md   role texts (templates)
+  00_COMMON_RULES.md ... 07_CHIEF_ADVISOR.md   role texts (templates; only the roles of your team)
+  modules/                                      optional rule sets, if you asked for any with --with
   team.json                                     models, effort, modes, scheduling rules
   handoffs/                                     where roles write to each other
   archive/                                      read handoffs and superseded reports
@@ -44,7 +49,7 @@ The role texts are written as templates. Placeholders look like `<this>`. At min
 
 - `00_COMMON_RULES.md` §1 (product and context) and §2 (environment: repository, branches, ports, commands,
   evidence folder). §3 to §7 are general and can stay as they are.
-- The persona and reading list at the top of `01` to `05`.
+- The persona and reading list at the top of each role file.
 - `team.json`: models your plan includes, and `last_sprint`.
 
 The quickest way is to let Claude do it. Copy the setup skill once:
@@ -59,7 +64,8 @@ you, read the code, write `inputs/PRODUCT_INPUT_<date>.md`, adapt the role texts
 ## 4. Write the first handoffs (Round 0)
 
 If you did not use the skill, write them by hand. A typical Round 0 asks the Tech Lead for the architecture baseline
-and the Tester for a quality baseline, and both report back to the Product Lead:
+and the Tester for a quality baseline, and both report back to the Product Lead (in a minimal team there is no Tech
+Lead: write only the Tester's handoff, without `wait_for`):
 
 `docs/team/handoffs/HANDOFF_2026-12-19_advisor-tl.md`
 
@@ -112,7 +118,8 @@ node docs/team/runner/runner.mjs autostart
 
 ## 7. Set the finish line
 
-A team without a finish line keeps finding work. Ask the Chief Advisor to write the release goal with you:
+A team without a finish line keeps finding work. Ask the Chief Advisor to write the release goal with you (without
+a Chief Advisor in the team, fill in `inputs/RELEASE_GOAL.md` with the Product Lead instead):
 
 ```bash
 node docs/team/runner/runner.mjs advisor "Write the release goal with me"
